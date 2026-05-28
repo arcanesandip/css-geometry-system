@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            :root {
+                /* 
+                * GRID SYSTEM CONFIGURATION
+                * We use a modular scale to ensure perfect alignment.
+                * By decoupling the base unit from the shadow offsets, we can 
+                * scale the entire board by changing only the '--unit' variable.
+                */
+                --unit: clamp(4rem, 2vw, 5rem);
+
+                /* 
+                * COORDINATE MAPPING 
+                * 'b' = block offset, 'p' = positive, 'n' = negative.
+                * This naming convention abstracts the math away, making the 
+                * complex shadow list below readable as a logical grid.
+                */
+                --b1p: var(--unit);
+                --b1n: calc(var(--unit) * -1);
+
+                --b2p: calc(var(--b1p) * 2);
+                --b2n: calc(var(--b1n) * 2);
+
+                --b3p: calc(var(--b1p) * 3);
+                --b3n: calc(var(--b1n) * 3);
+
+                --b4p: calc(var(--b1p) * 4);
+                --b4n: calc(var(--b1n) * 4);
+
+                /* 
+                * THEME DEFINITIONS
+                * Defining colors here allows for instant site-wide themes.
+                * We use semantic aliases (--c1, etc.) so that if we swap 
+                * the board color scheme, we don't have to rewrite the shadow logic.
+                */
+                --primary-color: #2E3440;
+                --secondary-color: #D8DEE9;
+                --tertiary-color: #88C0D0;
+                --bg-color: #242933;
+
+                --c1: var(--primary-color);
+                --c2: var(--secondary-color);
+                --c3: var(--tertiary-color);
+            }
+
+            * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            }
+
+            body {
+            background: var(--bg-color);
+            display: grid;
+            place-items: center;
+            height: 100dvh;
+            }
+
+            div {
+            background: var(--c2);
+            height: var(--b1p);
+            width: var(--b1p);
+            
+            /* 
+            * RENDERING ENGINE: THE SHADOW GRID
+            * Instead of using 64 individual DOM elements, we use a single element 
+            * to project the board. This minimizes browser layout thrashing 
+            * and keeps the DOM tree clean.
+            */
+            box-shadow: 
+                /* LAYER 1: Core 3x3 structure around the center div */
+                var(--b1p) 0 0 0 var(--c1),
+                var(--b1n) 0 0 0 var(--c1),
+                0 var(--b1p) 0 0 var(--c1),
+                0 var(--b1n) 0 0 var(--c1),
+                var(--b1p) var(--b1p) 0 0 var(--c2),
+                var(--b1n) var(--b1p) 0 0 var(--c2),
+                var(--b1p) var(--b1n) 0 0 var(--c2),
+                var(--b1n) var(--b1n) 0 0 var(--c2),
+                
+                /* LAYER 2: Expanding to a 5x5 field */
+                var(--b2p) 0 0 0 var(--c2),
+                var(--b2n) 0 0 0 var(--c2),
+                0 var(--b2p) 0 0 var(--c2),
+                0 var(--b2n) 0 0 var(--c2),
+                var(--b2p) var(--b2p) 0 0 var(--c2),
+                var(--b2p) var(--b1p) 0 0 var(--c1),
+                var(--b1p) var(--b2p) 0 0 var(--c1),
+                var(--b2n) var(--b2p) 0 0 var(--c2),
+                var(--b1n) var(--b2p) 0 0 var(--c1),
+                var(--b2n) var(--b1p) 0 0 var(--c1),
+                var(--b2p) var(--b2n) 0 0 var(--c2),
+                var(--b1p) var(--b2n) 0 0 var(--c1),
+                var(--b2p) var(--b1n) 0 0 var(--c1),
+                var(--b2n) var(--b2n) 0 0 var(--c2),
+                var(--b1n) var(--b2n) 0 0 var(--c1),
+                var(--b2n) var(--b1n) 0 0 var(--c1),
+            
+                /* LAYER 3: Defining the chess grid perimeter */
+                /* Logic: Alternating color assignments to create the checkerboard pattern */
+                0 var(--b2n) 0 0 var(--c2),
+                0 var(--b3n) 0 0 var(--c1),
+                var(--b1p) var(--b3n) 0 0 var(--c2),
+                var(--b1n) var(--b3n) 0 0 var(--c2), 
+                var(--b2n) var(--b3n) 0 0 var(--c1),
+                var(--b2p) var(--b3n) 0 0 var(--c1),
+                var(--b3n) var(--b3n) 0 0 var(--c2), 
+                var(--b3p) var(--b3n) 0 0 var(--c2),
+                var(--b3p) 0 0 0 var(--c1),
+                var(--b3p) var(--b1p) 0 0 var(--c2),
+                var(--b3p) var(--b1n) 0 0 var(--c2),
+                var(--b3p) var(--b2p) 0 0 var(--c1),
+                var(--b3p) var(--b2n) 0 0 var(--c1),
+                var(--b3p) var(--b3p) 0 0 var(--c2),
+                0 var(--b3p) 0 0 var(--c1),
+                var(--b1p) var(--b3p) 0 0 var(--c2),
+                var(--b1n) var(--b3p) 0 0 var(--c2),
+                var(--b2p) var(--b3p) 0 0 var(--c1),
+                var(--b2n) var(--b3p) 0 0 var(--c1),
+                var(--b3n) var(--b3p) 0 0 var(--c2),
+                var(--b3n) 0 0 0 var(--c1),
+                var(--b3n) var(--b1p) 0 0 var(--c2),
+                var(--b3n) var(--b1n) 0 0 var(--c2),
+                var(--b3n) var(--b2p) 0 0 var(--c1),
+                var(--b3n) var(--b2n) 0 0 var(--c1),
+            
+                /* LAYER 4: Final board extension */
+                /* Completing the grid to reach standard chessboard dimensions */
+                var(--b4p) 0 0 0 var(--c2),
+                var(--b4p) var(--b1p) 0 0 var(--c1),
+                var(--b4p) var(--b1n) 0 0 var(--c1),
+                var(--b4p) var(--b2p) 0 0 var(--c2),
+                var(--b4p) var(--b2n) 0 0 var(--c2),
+                var(--b4p) var(--b3p) 0 0 var(--c1),
+                var(--b4p) var(--b3n) 0 0 var(--c1),
+                var(--b4p) var(--b4p) 0 0 var(--c2),
+                0 var(--b4p) 0 0 var(--c2),
+                var(--b1p) var(--b4p) 0 0 var(--c1),
+                var(--b1n) var(--b4p) 0 0 var(--c1),
+                var(--b2p) var(--b4p) 0 0 var(--c2),
+                var(--b2n) var(--b4p) 0 0 var(--c2),
+                var(--b3p) var(--b4p) 0 0 var(--c1),
+                var(--b3n) var(--b4p) 0 0 var(--c1);
+            }
+        </style>
+    </head>
+    <body>
+        <div></div>
+    </body>
+</html>
+
